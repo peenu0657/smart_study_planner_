@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Study Planner</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">📚</span>
+      <div>
+        <h1>Smart Study Planner</h1>
+        <p class="tagline">Personalised timetables from your subjects, exams and free time</p>
+      </div>
+    </div>
+    <nav class="steps" role="tablist">
+      <button class="step active" data-view="setup" role="tab">1 · Setup</button>
+      <button class="step" data-view="plan" role="tab" id="planTabBtn" disabled>2 · My timetable</button>
+    </nav>
+    <span id="aiBadge" class="ai-badge" title="AI status">AI: checking…</span>
+  </header>
+
+  <main>
+    <!-- ============================== SETUP ============================== -->
+    <section id="view-setup" class="view active">
+      <div class="card quick">
+        <div class="card-head">
+          <h2>✨ Quick setup with AI</h2>
+          <span class="muted">Describe your exams in plain words and AI fills the form below.</span>
+        </div>
+        <textarea id="quickText" rows="3" placeholder="e.g. I'm Riya, 12th grade. Maths exam on Jan 12: calculus, matrices, probability (calculus is hard for me). Physics on Jan 18: optics, electricity, magnetism. English Jan 25. I can study 3 hours on weekdays and 6 hours on weekends."></textarea>
+        <div class="row-actions">
+          <button id="quickBtn" class="btn primary">Fill form with AI</button>
+          <button id="sampleBtn" class="btn ghost">Load sample student</button>
+          <button id="resetBtn" class="btn ghost danger-text">Clear all</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2>👤 Student details</h2></div>
+          <div class="form-grid">
+            <label>Name<input id="studentName" type="text" placeholder="Your name" /></label>
+            <label>Course / grade<input id="course" type="text" placeholder="e.g. B.Tech 2nd year" /></label>
+            <label>Plan starts on<input id="startDate" type="date" /></label>
+            <label>Daily start time<input id="startTime" type="time" /></label>
+            <label>Session length
+              <select id="sessionHours">
+                <option value="1">1 hour</option>
+                <option value="1.5">1.5 hours</option>
+                <option value="2">2 hours</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>⏰ Available study hours</h2>
+            <span class="muted" id="weeklyTotal"></span>
+          </div>
+          <div class="hours-grid" id="hoursGrid"></div>
+          <div class="row-actions small">
+            <label class="inline">Set all weekdays to <input id="allWeekdays" type="number" min="0" max="16" step="0.5" value="3" /> h</label>
+            <label class="inline">weekends to <input id="allWeekends" type="number" min="0" max="16" step="0.5" value="5" /> h</label>
+            <button id="applyHours" class="btn ghost sm">Apply</button>
+          </div>
+          <details class="overrides">
+            <summary>Busy days / exceptions</summary>
+            <div id="overrideList"></div>
+            <div class="row-actions small">
+              <input id="ovDate" type="date" />
+              <input id="ovHours" type="number" min="0" max="16" step="0.5" value="0" style="width:5rem" /> h
+              <button id="addOverride" class="btn ghost sm">Add</button>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>📖 Subjects, topics &amp; exam dates</h2>
+          <button id="addSubject" class="btn ghost">+ Add subject</button>
+        </div>
+        <div id="subjects"></div>
+        <p id="noSubjects" class="empty">No subjects yet. Add one, use Quick setup, or load the sample student.</p>
+      </div>
+
+      <div class="generate-bar">
+        <span id="setupError" class="error"></span>
+        <button id="generateBtn" class="btn primary lg">Generate my timetable →</button>
+      </div>
+    </section>
+
+    <!-- ============================== PLAN ============================== -->
+    <section id="view-plan" class="view">
+      <div class="card summary" id="summary"></div>
+      <div id="warnings"></div>
+
+      <div class="toolbar">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="daily">Daily</button>
+          <button class="tab" data-tab="weekly">Weekly</button>
+          <button class="tab" data-tab="subjects">Subjects</button>
+        </div>
+        <div class="toolbar-actions">
+          <label class="inline muted"><input type="checkbox" id="hidePast" checked /> Hide past days</label>
+          <button id="coachBtn" class="btn primary">🤖 AI coach</button>
+          <button id="replanBtn" class="btn ghost" title="Move unfinished work forward from today">↻ Replan from today</button>
+          <button id="editBtn" class="btn ghost">✎ Edit setup</button>
+          <button id="printBtn" class="btn ghost">🖨 Print</button>
+        </div>
+      </div>
+
+      <div id="coachPanel" class="card coach hidden"></div>
+
+      <div id="tab-daily" class="tab-pane active"></div>
+      <div id="tab-weekly" class="tab-pane"></div>
+      <div id="tab-subjects" class="tab-pane"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
